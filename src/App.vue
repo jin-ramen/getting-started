@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { RouterView, RouterLink } from 'vue-router';
 
 const loggedIn = ref(false);
 const username = ref('');
