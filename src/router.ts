@@ -1,15 +1,29 @@
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import HomeView from './views/HomeView.vue'
-
-const routes = [
-  { 
-    path: '/', 
-    component: HomeView 
-  },
-]
+import { useUserStore } from './stores/userStore';
 
 export const router = createRouter({
   history: createMemoryHistory(),
-  routes,
+    routes: [
+    { 
+      path: '/', 
+      component: HomeView 
+    },
+    {
+      path: '/profile',
+      component: () => import('./views/ProfileView.vue'),
+      meta: { requiresAuth: true }
+    }
+  ]
+})
+
+router.beforeEach((to, from, next) => {
+  const userStore = useUserStore();
+  
+  if (to.meta.requiresAuth && !userStore.loggedIn) {
+    next('/');
+  } else {
+    next();
+  }
 })
