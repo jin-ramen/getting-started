@@ -14,6 +14,10 @@ export const router = createRouter({
       path: '/profile',
       component: () => import('./views/ProfileView.vue'),
       meta: { requiresAuth: true }
+    },
+    {
+      path: '/fetch',
+      component: () => import('./views/FetchView.vue'),
     }
   ]
 })
