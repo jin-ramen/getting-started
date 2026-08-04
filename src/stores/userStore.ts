@@ -17,5 +17,6 @@ export const useUserStore = defineStore('user', {
       this.username = '';
       this.password = '';
     }
-  }
+  }, 
+  persist: true
 })
