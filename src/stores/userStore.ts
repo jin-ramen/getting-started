@@ -4,7 +4,7 @@ export const useUserStore = defineStore('user', {
   state: () => ({
     loggedIn: false,
     username: '',
-    password: ''
+    password: '',
   }),
   actions: {
     login() {

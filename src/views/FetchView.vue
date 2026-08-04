@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
+import Timer from '../utils/timer'
 
 interface FoaasResponse {
     message: string
@@ -9,9 +10,7 @@ interface FoaasResponse {
 const inputValue = ref('/everyone/Jin')
 const data = ref<FoaasResponse | null>(null)
 const loading = ref(false)
-const lastFetched = ref<Date | null>(null)
-const minutesAgoText = ref('')
-let timerInterval = null
+const timer = new Timer()
 
 const onSubmit = async () => {
     if (!inputValue.value.trim()) return
@@ -34,8 +33,7 @@ const onSubmit = async () => {
         const res: FoaasResponse = await response.json()
         console.log('Fetched data:', res)
         data.value = res
-        lastFetched.value = new Date()
-        updateMinutesAgo()
+        timer.start()
         
     } catch (error) {
         console.error('Error fetching data:', error)
@@ -44,29 +42,8 @@ const onSubmit = async () => {
     }
 }
 
-const updateMinutesAgo = () => {
-    if (!lastFetched.value) return
-
-    const now = new Date()
-    const diffInMs = now.getTime() - lastFetched.value.getTime()
-    const diffInMinutes = Math.floor(diffInMs / 60000)
-
-    if (diffInMinutes === 0) {
-        minutesAgoText.value = 'Just now'
-    } else if (diffInMinutes === 1) {
-        minutesAgoText.value = '1 minute ago'
-    } else {
-        minutesAgoText.value = `${diffInMinutes} minutes ago`
-    }
-}
-
-onMounted(() => {
-    updateMinutesAgo()
-    timerInterval = setInterval(updateMinutesAgo, 10000)
-})
-
 onUnmounted(() => {
-    clearInterval(timerInterval)
+    timer.stop()
 })
 </script>
 
@@ -76,7 +53,7 @@ onUnmounted(() => {
         <p class="text-center italic">{{ data.message }}</p>
         <p class="text-center text-gray-500">- {{ data.subtitle }}</p>
         <button class="form-button mt-4 border px-4 py-2 rounded" @click="data = null">Try Another Path</button>
-        <p class="text-center text-gray-400 mt-2">Last Fetched: {{ minutesAgoText }}</p>
+        <p class="text-center text-gray-400 mt-2">Last Fetched: {{ timer.text.value }}</p>
     </div>
 
     <div v-else class="flex items-center justify-center px-32 py-64">
